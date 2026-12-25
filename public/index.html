@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0714">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Chess Realms</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="fa">
+<canvas id="gl"></canvas>
+<div id="app">
+  <div id="screen" class="screen"></div>
+  <nav id="tabs" hidden>
+    <button data-act="go" data-to="home" data-tab="home"><i>🏠</i><span data-t="tab.home"></span></button>
+    <button data-act="go" data-to="modes" data-tab="modes"><i>🎮</i><span data-t="tab.play"></span></button>
+    <button data-act="go" data-to="store" data-tab="store"><i>🛒</i><span data-t="tab.store"></span></button>
+    <button data-act="go" data-to="quests" data-tab="quests"><i>🎯</i><span data-t="tab.quests"></span></button>
+    <button data-act="go" data-to="settings" data-tab="settings"><i>⚙️</i><span data-t="tab.settings"></span></button>
+  </nav>
+  <div id="hud"></div>
+  <div id="modal"></div>
+  <div id="toasts"></div>
+  <div id="loading"><div class="ld-logo">♞</div><div class="ld-title">Chess Realms</div><div class="ld-bar"><i></i></div></div>
+</div>
+<script src="assets/game.js"></script>
+</body>
+</html>

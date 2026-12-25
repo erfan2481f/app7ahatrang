@@ -1,0 +1,28 @@
+{
+  "name": "chess-realms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chess Realms - a 3D multi-mode chess game for Android (Capacitor + Three.js)",
+  "scripts": {
+    "build:web": "node scripts/build.mjs",
+    "android:prepare": "node scripts/android-prepare.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node scripts/test-engine.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.11",
+    "@fontsource/cinzel": "5.3.1",
+    "three": "0.188.0",
+    "vazirmatn": "33.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "esbuild": "0.28.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
