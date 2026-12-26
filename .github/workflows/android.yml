@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -28,13 +28,10 @@ jobs:
           cache: npm
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Install npm packages
         run: npm ci
@@ -45,11 +42,27 @@ jobs:
       - name: Create and patch the Android project
         run: npm run android:prepare
 
-      - name: Install Android platform for this project
+      - name: Prepare Android SDK (licenses + platform for this project)
         run: |
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKM" ]; then SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true); fi
+          if [ -z "${SDKM:-}" ] || [ ! -x "$SDKM" ]; then
+            echo "No sdkmanager found: downloading the Android command-line tools"
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            curl -sSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+            rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+            mv /tmp/cmdtools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+            SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "Using sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
           SDK_VER=$(grep -E "compileSdkVersion" android/variables.gradle | grep -oE "[0-9]+" | head -1)
           echo "compileSdk = $SDK_VER"
-          sdkmanager "platforms;android-${SDK_VER}" "build-tools;${SDK_VER}.0.0" || echo "sdkmanager step skipped (Gradle will download what it needs)"
+          "$SDKM" "platforms;android-${SDK_VER}" "build-tools;${SDK_VER}.0.0" "platform-tools" || echo "sdkmanager could not install everything; Gradle will download what it needs"
 
       - name: Choose the signing key
         env:
